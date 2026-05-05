@@ -1,0 +1,19 @@
+{% extends "boards/base.html" %}
+{% block title %}Inicio - TaskFlow Django{% endblock %}
+
+{% block content %}
+<section class="hero">
+  <div>
+    <p class="tag">Proyecto Django</p>
+    <h1>Gestor de Tareas Avanzado</h1>
+    <p>
+      Sistema tipo Trello con tableros, columnas y tareas. Permite crear proyectos,
+      asignar tareas, marcar prioridades, usar etiquetas y mover tareas entre columnas.
+    </p>
+    <div class="hero-actions">
+      <a class="btn btn-primary" href="{% url 'register' %}">Crear cuenta</a>
+      <a class="btn btn-secondary" href="{% url 'login' %}">Entrar</a>
+    </div>
+  </div>
+</section>
+{% endblock %}

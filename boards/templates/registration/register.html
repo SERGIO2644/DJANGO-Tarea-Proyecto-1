@@ -1,0 +1,16 @@
+{% extends "boards/base.html" %}
+{% block title %}Registro{% endblock %}
+
+{% block content %}
+<section class="form-card">
+  <h1>Crear cuenta</h1>
+
+  <form method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button class="btn btn-primary" type="submit">Registrarme</button>
+  </form>
+
+  <p class="muted">¿Ya tienes cuenta? <a href="{% url 'login' %}">Inicia sesión</a>.</p>
+</section>
+{% endblock %}

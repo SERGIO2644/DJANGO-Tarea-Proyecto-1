@@ -1,0 +1,83 @@
+{% extends "boards/base.html" %}
+{% block title %}{{ board.title }}{% endblock %}
+
+{% block content %}
+<section class="section-header">
+  <div>
+    <p class="tag">Tablero</p>
+    <h1>{{ board.title }}</h1>
+    <p class="muted">{{ board.description }}</p>
+  </div>
+
+  <div class="header-buttons">
+    <a class="btn btn-primary" href="{% url 'task_create' board.pk %}">Nueva tarea</a>
+    {% if board.owner == user %}
+      <a class="btn btn-secondary" href="{% url 'tasklist_create' board.pk %}">Nueva columna</a>
+      <a class="btn btn-secondary" href="{% url 'board_update' board.pk %}">Editar tablero</a>
+      <a class="btn btn-danger" href="{% url 'board_delete' board.pk %}">Eliminar</a>
+    {% endif %}
+  </div>
+</section>
+
+<section class="board">
+  {% for list in lists %}
+    <article class="column">
+      <div class="column-header">
+        <h2>{{ list.title }}</h2>
+        {% if board.owner == user %}
+          <div>
+            <a href="{% url 'tasklist_update' list.pk %}">Editar</a>
+            <a href="{% url 'tasklist_delete' list.pk %}">Eliminar</a>
+          </div>
+        {% endif %}
+      </div>
+
+      {% for task in list.tasks.all %}
+        <article class="task-card priority-{{ task.priority }} {% if task.is_completed %}completed{% endif %}">
+          <div class="task-top">
+            <h3>{{ task.title }}</h3>
+            <span class="badge">{{ task.priority }}</span>
+          </div>
+
+          {% if task.description %}
+            <p>{{ task.description|truncatewords:18 }}</p>
+          {% endif %}
+
+          <div class="task-meta">
+            {% if task.assigned_to %}<span>👤 {{ task.assigned_to.username }}</span>{% endif %}
+            {% if task.due_date %}<span>📅 {{ task.due_date }}</span>{% endif %}
+          </div>
+
+          {% if task.labels %}
+            <p class="labels">🏷️ {{ task.labels }}</p>
+          {% endif %}
+
+          <form method="post" action="{% url 'task_move' task.pk %}" class="move-form">
+            {% csrf_token %}
+            <label>Mover a:</label>
+            <select name="task_list" onchange="this.form.submit()">
+              {% for option_list in lists %}
+                <option value="{{ option_list.pk }}" {% if option_list.pk == task.task_list.pk %}selected{% endif %}>
+                  {{ option_list.title }}
+                </option>
+              {% endfor %}
+            </select>
+          </form>
+
+          <div class="task-actions">
+            <a href="{% url 'task_update' task.pk %}">Editar</a>
+            <a href="{% url 'task_delete' task.pk %}">Eliminar</a>
+            <a href="{% url 'task_toggle_complete' task.pk %}">
+              {% if task.is_completed %}Reabrir{% else %}Completar{% endif %}
+            </a>
+          </div>
+        </article>
+      {% empty %}
+        <div class="empty small">No hay tareas en esta columna.</div>
+      {% endfor %}
+    </article>
+  {% empty %}
+    <div class="empty">Este tablero todavía no tiene columnas.</div>
+  {% endfor %}
+</section>
+{% endblock %}

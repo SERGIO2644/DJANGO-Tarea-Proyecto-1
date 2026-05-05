@@ -1,0 +1,15 @@
+{% extends "boards/base.html" %}
+{% block title %}{{ title }}{% endblock %}
+
+{% block content %}
+<section class="form-card">
+  <h1>{{ title }}</h1>
+  <p>¿Seguro que quieres eliminar <strong>{{ object }}</strong>?</p>
+
+  <form method="post">
+    {% csrf_token %}
+    <button class="btn btn-danger" type="submit">Sí, eliminar</button>
+    <a class="btn btn-secondary" href="javascript:history.back()">Cancelar</a>
+  </form>
+</section>
+{% endblock %}

@@ -1,0 +1,46 @@
+{% extends "boards/base.html" %}
+{% block title %}Panel{% endblock %}
+
+{% block content %}
+<section class="section-header">
+  <div>
+    <p class="tag">Panel privado</p>
+    <h1>Mis tableros</h1>
+  </div>
+  <a class="btn btn-primary" href="{% url 'board_create' %}">Nuevo tablero</a>
+</section>
+
+<section class="grid">
+  {% for board in boards %}
+    <article class="card">
+      <h2>{{ board.title }}</h2>
+      <p>{{ board.description|default:"Sin descripción" }}</p>
+      <p class="muted">Propietario: {{ board.owner.username }}</p>
+      <a class="btn btn-secondary" href="{% url 'board_detail' board.pk %}">Abrir tablero</a>
+    </article>
+  {% empty %}
+    <div class="empty">
+      <p>Todavía no tienes tableros. Crea el primero para empezar.</p>
+    </div>
+  {% endfor %}
+</section>
+
+<section class="section-header margin-top">
+  <div>
+    <p class="tag">Tareas asignadas</p>
+    <h2>Mis próximas tareas</h2>
+  </div>
+</section>
+
+<section class="task-list-simple">
+  {% for task in assigned_tasks %}
+    <article class="task-card priority-{{ task.priority }}">
+      <h3>{{ task.title }}</h3>
+      <p class="muted">{{ task.task_list.board.title }} / {{ task.task_list.title }}</p>
+      {% if task.due_date %}<p>Fecha límite: {{ task.due_date }}</p>{% endif %}
+    </article>
+  {% empty %}
+    <div class="empty">No tienes tareas asignadas.</div>
+  {% endfor %}
+</section>
+{% endblock %}
